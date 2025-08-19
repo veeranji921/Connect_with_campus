@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background: url('https://images.shiksha.com/mediadata/images/1539754369phpsr75fV.jpeg') no-repeat center center/cover;
+      background-attachment: fixed;
+    }
+    .news-section {
+      width: 20%;
+      background-color: rgba(248, 248, 248, 0.95);
+      padding: 20px;
+      border-left: 1px solid #ddd;
+      overflow-y: auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      animation: fadeInNews 1.5s ease forwards;
+    }
+  .main-section {
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.85);
+    animation: fadeInMain 1.5s ease forwards;
+    gap: 20px;
+  }
+  .personal-info {
+    width: 75%;
+    height: 20%;
+    background-color: #000000;
+     color: #ffb700;
+    padding: 15px;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 15px #ffb700;
+    border: 3px solid #ffb700;
+    margin: 0 auto 0 auto;
+    font-family: Algerian, serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    text-align: center;
+    letter-spacing: 1.5px;
+  }
+  .subjects {
+    background-color: #000000;
+    color: #ffb700;
+    height: 60%;
+    padding: 15px;
+    border-radius: 0;
+    overflow-y: auto;
+    box-shadow: 0 0 15px #ffb700;
+    border: 3px solid #ffb700;
+    text-align: center;
+  }
+  .subjects h3 {
+    font-family: Algerian, serif;
+    margin-bottom: 15px;
+  }
+  #seating-info {
+    text-align: center;
+    font-family: Algerian, serif;
+  }
+    .subject {
+      margin: 8px 0;
+      cursor: pointer;
+      color: #ffb700;
+      padding: 8px;
+      border: 1px solid #ffb700;
+      border-radius: 0;
+      background-color: #000000;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .subject:hover {
+       text-decoration: underline;
+      transform: scale(1.05);
+      box-shadow: 0 0 10px #ffb700;
+    }
+    #seating-info {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #33691e;
+    }
+    .news-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #bf360c;
+      animation: slideIn 1s ease forwards;
+    }
+    .news-date {
+      font-size: 12px;
+      color: gray;
+      margin-bottom: 10px;
+    }
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 15px #2196f3;
+      }
+      50% {
+        box-shadow: 0 0 25px #64b5f6;
+      }
+      100% {
+        box-shadow: 0 0 15px #2196f3;
+      }
+       }
+    @keyframes fadeInMain {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+       }
+    @keyframes fadeInNews {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  </style>
+
+
+</head>
+<body>
+  <div class="main-section">
+    <div class="personal-info" id="personal-info"></div>
+    <div class="subjects">
+      <h3>Your Subjects</h3>
+      <div id="subjects-list"></div>
+    </div>
+    <div id="seating-info" style="margin-top: 20px;"></div>
+  </div>
+  <div class="news-section">
+    <h3>SRM News</h3>
+    <div id="news-list"></div>
+  </div>
+
+  <script>
+    const roll = localStorage.getItem('roll') || 'AP221100110423'; // Simulated roll number
+
+    fetch(`/student_dashboard/${roll}`)
+      .then(res => res.json())
+      .then(data => {
+        const personal = data.personal_info;
+        const subjects = data.subjects;
+        const news = data.news;
+
+        document.getElementById('personal-info').innerHTML = `
+          <h3>Welcome, ${personal.name}</h3>
+          <p>Roll No: ${personal.roll_number}</p>
+          <p>Email: ${personal.emailid}</p>
+          <p>Department: ${personal.department}</p>
+          <p>Branch: ${personal.branch}</p>
+        `;
+
+        const subjectList = document.getElementById('subjects-list');
+        subjects.forEach(subject => {
+          const subjectDiv = document.createElement('div');
+          subjectDiv.className = 'subject';
+          subjectDiv.textContent = subject;
+          subjectDiv.onclick = () => showSeating(subject);
+          subjectList.appendChild(subjectDiv);
+        });
+
+        const newsList = document.getElementById('news-list');
+        news.forEach(n => {
+          const title = document.createElement('div');
+          title.className = 'news-title';
+          title.textContent = n.title;
+          const date = document.createElement('div');
+          date.className = 'news-date';
+          date.textContent = `(${n.date})`;
+          newsList.appendChild(title);
+          newsList.appendChild(date);
+        });
+      });
+
+    function showSeating(subject) {
+      fetch(`/seating/${roll}/${subject}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('seating-info').innerHTML = `
+            <h3>Seating for ${subject}:</h3>
+            <p>Block: ${data.block}</p>
+            <p>Floor: ${data.floor}</p>
+            <p>Room: ${data.room}</p>
+            <p>Seat Number: ${data.seat_number}</p>
+          `;
+        });
+    }
+  </script>
+</body>
+</html>

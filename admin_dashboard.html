@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      background-image: url('https://srmap.edu.in/wp-content/uploads/2017/05/Ariel-View.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #ffb700; /* yellow-orange text */
+      transition: background-color 0.5s ease;
+    }
+
+    .form-container {
+      width: 90%;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 30px;
+      background: rgba(26, 26, 26, 0.85); /* semi-transparent dark background */
+      border-radius: 12px;
+      box-shadow: 0 0 20px #ffb700;
+      animation: fadeIn 1s ease forwards;
+      color: #ffb700;
+    }
+
+    h2 {
+      margin-top: 30px;
+      color: #ff7f00; /* orange */
+      border-bottom: 2px solid #ffb700;
+      padding-bottom: 5px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      transition: color 0.3s ease;
+    }
+
+    h2:hover {
+      color: #ffd633;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: calc(100% - 22px);
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ffb700;
+      font-size: 14px;
+      background-color: #333333;
+      color: #ffb700;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #ff7f00;
+      box-shadow: 0 0 8px #ff7f00;
+      background-color: #222222;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 8px 5px 15px 0;
+       background-color: #ff7f00;
+      color: black;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      font-weight: 600;
+      box-shadow: 0 4px 6px rgba(255, 127, 0, 0.4);
+    }
+
+    button:hover {
+      background-color: #ffb700;
+      transform: scale(1.05);
+      box-shadow: 0 6px 10px rgba(255, 183, 0, 0.6);
+    }
+
+    #subjectsDisplay {
+      margin-top: 20px;
+      background-color: #222222;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 16px;
+      color: #ffb700;
+      box-shadow: 0 0 10px #ffb700;
+      animation: fadeIn 1.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    .horizontal-line-with-text {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: #ffb700;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin: 30px 0;
+    }
+    .horizontal-line-with-text::before,
+    .horizontal-line-with-text::after {
+      content: "";
+      flex: 1;
+      border-bottom: 2px solid #ffb700;
+      margin: 0 15px;
+    }
+  </style>
+
+</head>
+<body>
+  <div class="form-container">
+    <h2>➕ Add Subject</h2>
+    <input type="text" id="roll" placeholder="Roll Number">
+    <input type="text" id="subject" placeholder="Subject Name">
+    <button onclick="addSubject()">Add Subject</button>
+
+    <h2>❌ Delete Subject</h2>
+    <input type="text" id="delete_roll" placeholder="Roll Number">
+    <input type="text" id="delete_subject" placeholder="Subject to Delete">
+    <button onclick="deleteSubject()">Delete Subject</button>
+
+    <h2>📰 Add News</h2>
+    <input type="text" id="news" placeholder="News Title">
+    <button onclick="addNews()">Add News</button>
+
+    <h2>❌ Delete News by Index</h2>
+    <input type="number" id="index" placeholder="News Index (starts from 0)">
+    <button onclick="deleteNews()">Delete News</button>
+
+    <div id="subjectsDisplay"></div>
+  </div>
+
+  <script>
+    async function addSubject() {
+      const roll = document.getElementById('roll').value;
+      const subject = document.getElementById('subject').value;
+
+      if (!roll || !subject) {
+        alert("Please enter both Roll Number and Subject.");
+        return;
+      }
+
+      const data = { roll, subject };
+      const res = await fetch('/add_subject', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const msg = await res.text();
+      alert(msg);
+
+      if (res.ok) {
+        fetchSubjects(roll);
+      }
+    }
+
+    async function deleteSubject() {
+      const roll = document.getElementById('delete_roll').value;
+      const subject = document.getElementById('delete_subject').value;
+
+      if (!roll || !subject) {
+        alert("Please enter both Roll Number and Subject to delete.");
+        return;
+      }
+
+      const res = await fetch('/delete_subject', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roll, subject })
+      });
+
+      const msg = await res.text();
+      alert(msg);
+
+      if (res.ok) {
+        fetchSubjects(roll);
+      }
+    }
+
+    async function fetchSubjects(roll) {
+      const res = await fetch(`/subjects/${roll}`);
+      const subjects = await res.json();
+
+      let html = `<h3>Subjects for ${roll}:</h3><ul>`;
+      for (const sub of subjects) {
+        html += `<li>${sub.subject}</li>`;
+      }
+      html += `</ul>`;
+
+      document.getElementById('subjectsDisplay').innerHTML = html;
+    }
+
+    async function addNews() {
+      const news = document.getElementById('news').value;
+      if (!news) {
+        alert("Please enter news title.");
+        return;
+      }
+
+      const res = await fetch('/add_news', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ news })
+      });
+
+      alert(await res.text());
+    }
+
+    async function deleteNews() {
+      const index = document.getElementById('index').value;
+      if (index === "") {
+        alert("Enter a news index to delete.");
+        return;
+      }
+
+      const res = await fetch(`/delete_news/${index}`, { method: 'DELETE' });
+      alert(await res.text());
+    }
+  </script>
+</body>
+</html>
